@@ -1,0 +1,172 @@
+STEP 1: PROJECT SETUP (TODAY ONLY)
+🎯 Goal:
+
+Push a running Spring Boot project to GitHub today
+
+🧱 1. Create Spring Boot Project
+
+Go to:
+👉 https://start.spring.io
+
+Select:
+
+Project: Maven
+Language: Java
+Spring Boot: Latest stable
+Dependencies:
+Spring Web
+Spring Data JPA
+MySQL Driver
+Lombok
+
+Click Generate → Download ZIP
+
+📁 2. Folder Structure (Understand this)
+
+After opening in IntelliJ:
+
+campus-task-exchange/
+ ├── src/main/java/com/project/
+ │    ├── controller/
+ │    ├── service/
+ │    ├── repository/
+ │    ├── model/
+ │    └── CampusTaskExchangeApplication.java
+ ├── resources/
+ │    ├── application.properties
+⚙️ 3. Configure Database
+
+Open application.properties
+
+spring.datasource.url=jdbc:mysql://localhost:3306/campus_tasks
+spring.datasource.username=root
+spring.datasource.password=YOUR_PASSWORD
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+🧠 4. Create Database in MySQL
+
+Run this:
+
+CREATE DATABASE campus_tasks;
+🧱 5. Create USER MODEL
+
+Create file:
+model/User.java
+
+package com.project.model;
+
+import jakarta.persistence.*;
+
+@Entity
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String username;
+    private String password;
+
+    // Getters & Setters
+}
+🧱 6. Create TASK MODEL
+
+model/Task.java
+
+package com.project.model;
+
+import jakarta.persistence.*;
+
+@Entity
+public class Task {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String title;
+    private String description;
+    private int price;
+    private String status; // OPEN, IN_PROGRESS, COMPLETED
+
+    private Long postedBy;
+    private Long acceptedBy;
+
+    // Getters & Setters
+}
+🧱 7. Create REPOSITORIES
+UserRepository.java
+package com.project.repository;
+
+import com.project.model.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface UserRepository extends JpaRepository<User, Long> {
+}
+TaskRepository.java
+package com.project.repository;
+
+import com.project.model.Task;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface TaskRepository extends JpaRepository<Task, Long> {
+}
+🧱 8. Create CONTROLLER (Basic API)
+
+controller/TaskController.java
+
+package com.project.controller;
+
+import com.project.model.Task;
+import com.project.repository.TaskRepository;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/tasks")
+public class TaskController {
+
+    private final TaskRepository taskRepository;
+
+    public TaskController(TaskRepository taskRepository) {
+        this.taskRepository = taskRepository;
+    }
+
+    @PostMapping
+    public Task createTask(@RequestBody Task task) {
+        task.setStatus("OPEN");
+        return taskRepository.save(task);
+    }
+
+    @GetMapping
+    public List<Task> getAllTasks() {
+        return taskRepository.findAll();
+    }
+}
+▶️ 9. RUN PROJECT
+
+Run:
+👉 CampusTaskExchangeApplication.java
+
+If no errors:
+✔ Backend is working
+
+🧪 10. TEST (VERY IMPORTANT)
+
+Use Postman:
+
+Test 1: Create Task
+
+POST → http://localhost:8080/tasks
+
+{
+  "title": "Write assignment",
+  "description": "Math record",
+  "price": 50,
+  "postedBy": 1
+}
+Test 2: Get Tasks
+
+GET → http://localhost:8080/tasks
